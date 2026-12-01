@@ -1,8 +1,9 @@
 # Audio-Transcription
 
-A small, dependency-light CLI tool that transcribes audio files (mp3, wav,
-m4a, flac, …) into **plain text**, **SRT** subtitles or **WebVTT** captions
-using open-source [Whisper](https://github.com/openai/whisper) models through
+A small, dependency-light CLI tool with an optional desktop GUI that transcribes
+audio files (mp3, wav, m4a, flac, …) into **plain text**, **SRT** subtitles or
+**WebVTT** captions using open-source [Whisper](https://github.com/openai/whisper)
+models through
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (a CTranslate2-based
 implementation that runs well on CPU **and** GPU).
 
@@ -15,12 +16,13 @@ implementation that runs well on CPU **and** GPU).
 - Runs fully offline after the model is downloaded once.
 - Works on CPU (int8) or NVIDIA GPU (float16).
 - Outputs `txt`, `srt` (subtitles) or `vtt` (WebVTT captions).
+- Optional desktop GUI generated from the CLI options with Gooey.
 - Voice-activity detection (VAD) to skip silence — on by default.
 - Optional translation of any language to English (`--task translate`).
 
 ## Requirements
 
-- python 3.11
+- [python 3.11](https://www.python.org/downloads/)
 - [Anaconda](https://www.anaconda.com/) (optional; recommended for managing python environment and easy installation of GPU dependencies)
 - NVIDIA GPU + CUDA 12 / cuDNN 9 for GPU execution (optional; CPU works fine).
 
@@ -39,13 +41,56 @@ Or simply install the runtime dependency:
 pip install -r requirements.txt
 ```
 
+### Optional GUI installation
+
+Windows and Linux users can additionally install the desktop GUI dependencies:
+
+```bash
+python -m pip install -r requirements-gui.txt
+```
+
+On Windows, pip normally installs prebuilt wxPython binaries. On Linux,
+wxPython availability depends on the distribution and Python version. If pip
+attempts to compile wxPython from source, installing it through Conda first is
+usually easier:
+
+```bash
+conda install -c conda-forge wxpython
+python -m pip install -r requirements-gui.txt
+```
+
+The GUI uses wxPython/GTK on Linux and is suitable when wxPython is available. See the
+[wxPython installation notes](https://wxpython.org/pages/downloads/) for
+distribution-specific packages.
+
 ## Usage
+
+### Desktop GUI
+
+Run the script without arguments:
+
+```bash
+python transcribe.py
+```
+
+Select an audio file, adjust the transcription options, and optionally choose
+an output path. Click **Start** to transcribe; progress and saved-file details
+appear in the built-in console.
+
+### Command line
 
 ```bash
 python transcribe.py audio.mp3
 python transcribe.py audio.wav --model small --language en
 python transcribe.py podcast.m4a --model medium --format srt --output podcast.srt
 python transcribe.py meeting.mp3 --device cuda --compute-type float16
+```
+
+Supplying command-line arguments automatically bypasses the GUI. You can also
+force CLI mode explicitly:
+
+```bash
+python transcribe.py --ignore-gooey audio.mp3 --model small
 ```
 
 If no `--output` is given, the result is written next to the input with the new

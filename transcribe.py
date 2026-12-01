@@ -31,6 +31,12 @@ import sys
 import time
 from pathlib import Path
 
+try:
+    from gooey import Gooey, GooeyParser
+except ImportError:
+    Gooey = None
+    GooeyParser = argparse.ArgumentParser
+
 
 def format_timestamp(
     seconds: float, always_include_hours: bool = True, decimal_marker: str = ","
@@ -83,12 +89,16 @@ def write_vtt(segments, out_path: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Transcribe audio files using open-source Whisper models (via faster-whisper).",
+    parser_class = GooeyParser if Gooey is not None else argparse.ArgumentParser
+    parser = parser_class(
+        description="Transcribe audio using open-source Whisper models (via faster-whisper).",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    audio_widget = {"widget": "FileChooser"} if Gooey is not None else {}
     parser.add_argument(
-        "audio", help="Path to the audio file (mp3, wav, m4a, flac, etc.)"
+        "audio",
+        help="Path to the audio or video file",
+        **audio_widget,
     )
     parser.add_argument(
         "--model",
@@ -107,19 +117,19 @@ def main():
             "large-v3",
             "distil-large-v3",
         ],
-        help="Model size to use.",
+        help="Model size to use (default: %(default)s)",
     )
     parser.add_argument(
         "--device",
         default="auto",
         choices=["cpu", "cuda", "auto"],
-        help="Device to run inference on.",
+        help="Device to run inference on (default: %(default)s)",
     )
     parser.add_argument(
         "--compute-type",
         default="int8",
         help="Quantization/precision, e.g. int8, int8_float16, float16, float32. "
-        "int8 is fastest/lightest on CPU; float16 is typical for GPU.",
+        "int8 is fastest/lightest on CPU; float16 is typical for GPU (default: %(default)s)",
     )
     parser.add_argument(
         "--language",
@@ -130,18 +140,24 @@ def main():
         "--task",
         default="transcribe",
         choices=["transcribe", "translate"],
-        help="'translate' converts speech in any language to English text.",
+        help="'translate' converts speech in any language to English text (default: %(default)s)",
     )
     parser.add_argument(
         "--format",
-        default="txt",
+        default="srt",
         choices=["txt", "srt", "vtt"],
-        help="Output format.",
+        help="Output format. "
+        "'txt': plain text format (no timestamps), "
+        "'srt': SubRip subtitle format, "
+        "'vtt': WebVTT subtitle format "
+        "(default: %(default)s).",
     )
+    output_widget = {"widget": "FileSaver"} if Gooey is not None else {}
     parser.add_argument(
         "--output",
         default=None,
         help="Output file path. Default: same name as input with new extension.",
+        **output_widget,
     )
     parser.add_argument(
         "--vad-filter",
@@ -156,7 +172,14 @@ def main():
         help="Disable voice-activity filtering.",
     )
 
+    if parser_class == GooeyParser:
+        for arg in parser._actions:
+            arg.help = arg.help.replace("(default: %(default)s)", "")
+
     args = parser.parse_args()
+    if args is None:
+        # Gooey returns None when its window is closed without starting a run.
+        return
 
     audio_path = Path(args.audio)
     if not audio_path.exists():
@@ -212,5 +235,32 @@ def main():
     print(f"Saved to {out_path}")
 
 
+def run():
+    force_cli = "--ignore-gooey" in sys.argv
+    if force_cli:
+        sys.argv.remove("--ignore-gooey")
+
+    has_internal_gui_args = any(arg.startswith("--gooey-") for arg in sys.argv[1:])
+    use_gui = not force_cli and (len(sys.argv) == 1 or has_internal_gui_args)
+
+    if not use_gui:
+        main()
+        return
+
+    if Gooey is None:
+        print(
+            "GUI dependencies are not installed. Install them with:\n"
+            "  python -m pip install -r requirements-gui.txt\n"
+            "For command-line usage, run: python transcribe.py --help",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    Gooey(
+        program_name="Audio Transcription",
+        default_size=(800, 700),
+    )(main)()
+
+
 if __name__ == "__main__":
-    main()
+    run()

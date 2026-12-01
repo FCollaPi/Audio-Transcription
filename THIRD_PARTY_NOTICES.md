@@ -17,6 +17,8 @@ that derive from or depend on it.
 | 9 | Whisper model weights (e.g. [`openai/whisper-*`](https://huggingface.co/openai), [`Systran/faster-whisper-*`](https://huggingface.co/Systran)) | MIT | Speech-to-text weights used at runtime. |
 | 10 | [huggingface/distil-whisper](https://github.com/huggingface/distil-whisper) (model `distil-large-v3`) | MIT | Optional distilled model. |
 | 11 | NVIDIA CUDA Toolkit / cuDNN (`nvidia::cudatoolkit`, `nvidia::cudnn` in `environment.yml`) | NVIDIA proprietary EULA (not OSI open source) | GPU execution libraries. Redistribution is restricted by NVIDIA's terms. |
+| 12 | [wxWidgets/Phoenix](https://github.com/wxWidgets/Phoenix) | wxWindows Library Licence | Desktop GUI framework used when running the optional GUI. |
+| 13 | [Gooey/Gooey](https://github.com/chriskiehl/Gooey) | MIT | Optional desktop GUI wrapper for the CLI. |
 
 All license texts below are reproduced where a license requires it (MIT/BSD
 code incorporated into this repository). Apache-2.0 components are not
@@ -228,6 +230,16 @@ from the NVIDIA conda channel. These are not open-source and are governed by
 NVIDIA's End User Licence Agreement
 (`https://www.nvidia.com/en-us/drivers/nvidia-license/networking/`).
 Redistribution of those binaries outside your environment is not permitted.
+
+## 12. wxPython Project — wxWindows Library Licence
+
+Used at runtime for the optional desktop GUI. Licence text:
+https://wxpython.org/pages/license/index.html
+
+## 13. Gooey — MIT License
+
+Used at runtime for the optional desktop GUI. Licence text:
+https://github.com/chriskiehl/Gooey/blob/master/LICENSE.txt
 
 ---
 
